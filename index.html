@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payroll System</title>
+  <style>
+    :root { color-scheme: dark light; }
+    body { margin:0; font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif; min-height:100vh; background: linear-gradient(135deg,#0f172a 0%,#2563eb 50%,#0ea5e9 100%); color:#f8fafc; }
+    body::before { content:""; position:fixed; inset:0; background: radial-gradient(circle at top left, rgba(56,189,248,.35), transparent 22%), radial-gradient(circle at bottom right, rgba(56,189,248,.18), transparent 18%); pointer-events:none; z-index:-1; }
+    .page { max-width:980px; margin:0 auto; padding:32px 20px; }
+    .hero { display:flex; align-items:center; justify-content:space-between; gap:18px; flex-wrap:wrap; margin-bottom:30px; }
+    .hero h1 { margin:0; font-size:clamp(2rem,4vw,3.4rem); letter-spacing:.04em; }
+    .hero p { color:#cbd5e1; font-size:1rem; margin-top:12px; max-width:620px; }
+    .hero-badge { padding:10px 18px; border-radius:999px; background:rgba(56,189,248,.14); color:#cffafe; font-size:.95rem; letter-spacing:.08em; text-transform:uppercase; border:1px solid rgba(56,189,248,.35); }
+    .card { background:rgba(15,23,42,.94); border:1px solid rgba(148,163,184,.16); border-radius:28px; box-shadow:0 34px 90px rgba(15,23,42,.4); backdrop-filter:blur(18px); padding:32px; }
+    .form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:18px; }
+    .field { display:flex; flex-direction:column; gap:8px; }
+    .field label { font-size:.95rem; color:#94a3b8; }
+    .field input { border:1px solid rgba(148,163,184,.3); border-radius:16px; padding:14px 16px; background:rgba(15,23,42,.8); color:#f8fafc; font-size:1rem; outline:none; transition:.2s ease; }
+    .field input:focus { border-color:#38bdf8; box-shadow:0 0 0 4px rgba(56,189,248,.1); }
+    .actions { margin-top:20px; display:flex; flex-wrap:wrap; gap:12px; justify-content:center; }
+    .actions button { border:none; border-radius:16px; padding:14px 22px; font-size:.98rem; font-weight:600; cursor:pointer; transition:.25s ease; color:#0f172a; background:#38bdf8; box-shadow:0 12px 26px rgba(56,189,248,.24); }
+    .actions button.secondary { background:#64748b; color:#f8fafc; }
+    .actions button:hover { transform:translateY(-2px); }
+    .status { margin:20px 0 0; display:flex; align-items:center; justify-content:center; min-height:56px; border-radius:18px; background:rgba(248,250,252,.08); color:#e2e8f0; }
+    .summary-grid { display:grid; grid-template-columns:repeat(3,minmax(140px,1fr)); gap:18px; margin-bottom:26px; }
+    .summary-card { background:rgba(255,255,255,.06); border:1px solid rgba(148,163,184,.16); border-radius:22px; padding:18px 22px; display:flex; flex-direction:column; gap:6px; box-shadow:0 18px 40px rgba(15,23,42,.18); }
+    .summary-label { text-transform:uppercase; letter-spacing:.14em; color:#94a3b8; font-size:.78rem; }
+    .summary-card strong { font-size:1.6rem; color:#f8fafc; }
+    .result-card { margin-top:24px; padding:28px 28px; border-radius:24px; background:rgba(15,23,42,.92); border:1px solid rgba(148,163,184,.18); box-shadow:0 22px 60px rgba(15,23,42,.2); }
+    .result-card h2 { margin:0 0 18px; font-size:1.3rem; color:#e2e8f0; letter-spacing:.02em; }
+    .result-card pre { white-space:pre-wrap; word-break:break-word; font-size:1rem; color:#cbd5e1; margin:0; }
+    .table-wrap { overflow-x:auto; margin-top:24px; }
+    table { width:100%; border-collapse:collapse; }
+    thead tr { background:rgba(15,23,42,.95); }
+    th, td { text-align:left; padding:16px 18px; }
+    th { color:#94a3b8; font-size:.88rem; letter-spacing:.05em; text-transform:uppercase; }
+    tbody tr { transition:transform .2s ease, background .2s ease; }
+    tbody tr:hover { background:rgba(56,189,248,.12); transform:translateX(4px); }
+    td { color:#e2e8f0; border-bottom:1px solid rgba(148,163,184,.08); }
+    .tertiary { background:#0f172a; color:#f8fafc; border:1px solid rgba(148,163,184,.18); }
+    .tertiary:hover { background:rgba(15,23,42,.95); }
+    @media (max-width:860px) { .summary-grid { grid-template-columns:1fr 1fr; } }
+    @media (max-width:640px) {
+      .summary-grid { grid-template-columns:1fr; }
+      .actions { flex-direction:column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="hero">
+      <div>
+        <h1>Payroll System</h1>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="form-grid">
+        <div class="field">
+          <label for="id">Employee ID</label>
+          <input id="id" type="number" placeholder="e.g. 101">
+        </div>
+        <div class="field">
+          <label for="name">Name</label>
+          <input id="name" type="text" placeholder="e.g. Aisha Khan">
+        </div>
+        <div class="field">
+          <label for="pay">Basic Pay</label>
+          <input id="pay" type="number" step="0.01" placeholder="e.g. 25000">
+        </div>
+        <div class="field">
+          <label for="ot">OT Hours</label>
+          <input id="ot" type="number" step="0.5" placeholder="e.g. 8">
+        </div>
+      </div>
+
+      <div class="actions">
+        <button onclick="addEmployee()">Add Employee</button>
+        <button class="secondary" onclick="updateOvertime()">Update Overtime</button>
+        <button class="secondary" onclick="generatePayslip()">Generate Payslip</button>
+        <button class="secondary" onclick="showTotalPayout()">Total Payout</button>
+        <button class="tertiary" onclick="renderEmployeeTable()">Refresh List</button>
+      </div>
+
+      <div id="status" class="status">Ready to add your first employee.</div>
+    </div>
+
+    <div id="result" class="result-card" style="display:none;">
+      <h2>Payslip</h2>
+      <pre id="output"></pre>
+    </div>
+
+    <div class="table-wrap">
+      <table id="employeeTable">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Basic Pay</th>
+            <th>OT Hours</th>
+            <th>Gross</th>
+            <th>Tax</th>
+            <th>Net Pay</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
